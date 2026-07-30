@@ -1,0 +1,223 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum WorkspaceType {
+  Company
+  Personal
+  Freelance
+}
+
+enum TaskStatus {
+  todo
+  in_progress
+  review
+  done
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String      @unique
+  passwordHash String
+  fullName     String?
+  role         String      @default("developer")
+  workspaces   Workspace[] @relation("WorkspaceOwner")
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Workspace {
+  id        String        @id @default(uuid())
+  name      String
+  type      WorkspaceType @default(Personal)
+  icon      String?
+  color     String?
+  ownerId   String
+  owner     User          @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  projects  Project[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model Project {
+  id          String         @id @default(uuid())
+  workspaceId String
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  tagline     String?
+  icon        String?
+  color       String?
+  status      String         @default("Active")
+  repoUrl     String?
+  tasks       Task[]
+  notes       Note[]
+  snippets    CodeSnippet[]
+  sqlQueries  SqlQuery[]
+  credentials Credential[]
+  deployments Deployment[]
+  files       FileAsset[]
+  bookmarks   Bookmark[]
+  meetings    MeetingNote[]
+  changelogs  Changelog[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Task {
+  id               String       @id @default(uuid())
+  projectId        String
+  project          Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title            String
+  description      String?
+  status           TaskStatus   @default(todo)
+  priority         TaskPriority @default(medium)
+  dueDate          DateTime?
+  assignee         String?
+  timeSpentMinutes Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model Note {
+  id         String   @id @default(uuid())
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title      String
+  content    String
+  tags       String[]
+  isPinned   Boolean  @default(false)
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model CodeSnippet {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  language    String
+  code        String
+  description String?
+  tags        String[]
+  isFavorite  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SqlQuery {
+  id             String   @id @default(uuid())
+  projectId      String
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title          String
+  query          String
+  type           String
+  dbType         String
+  lastRunAt      DateTime?
+  executionNotes String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Credential {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  type        String
+  environment String
+  secretValue String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Deployment {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment String
+  status      String
+  version     String
+  commitHash  String
+  branch      String
+  author      String
+  logs        String[]
+  createdAt   DateTime @default(now())
+}
+
+model FileAsset {
+  id            String   @id @default(uuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  filename      String
+  fileSizeBytes Int
+  category      String
+  url           String
+  uploadedAt    DateTime @default(now())
+}
+
+model Bookmark {
+  id        String   @id @default(uuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  url       String
+  category  String
+  tags      String[]
+  addedAt   DateTime @default(now())
+}
+
+model MeetingNote {
+  id            String   @id @default(uuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title         String
+  date          DateTime
+  agenda        String[]
+  summary       String
+  recordingLink String?
+  createdAt     DateTime @default(now())
+}
+
+model Changelog {
+  id        String   @id @default(uuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version   String
+  date      DateTime
+  author    String
+  added     String[]
+  fixed     String[]
+  removed   String[]
+  createdAt DateTime @default(now())
+}
+
+model AiLog {
+  id         String   @id @default(uuid())
+  prompt     String
+  response   String
+  latencyMs  Int
+  tokensUsed Int
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+}

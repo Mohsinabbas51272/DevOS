@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root, .dark {
+    --devos-bg: #0B0D13;
+    --devos-card: #12151E;
+    --devos-surface: #181C28;
+    --devos-border: #232838;
+    --devos-hover: #1F2434;
+    --devos-accent: #5E6AD2;
+    --devos-cyan: #00E5FF;
+    --devos-emerald: #10B981;
+    --devos-amber: #F59E0B;
+    --devos-rose: #F43F5E;
+    --devos-purple: #A855F7;
+    --devos-text: #F9FAFB;
+    --devos-muted: #9CA3AF;
+  }
+
+  .cyberpunk {
+    --devos-bg: #090214;
+    --devos-card: #13062B;
+    --devos-surface: #1D0B3D;
+    --devos-border: #3A126B;
+    --devos-hover: #290D54;
+    --devos-accent: #FF007F;
+    --devos-cyan: #00F6FF;
+    --devos-emerald: #00FF9F;
+    --devos-amber: #FFD700;
+    --devos-rose: #FF0055;
+    --devos-purple: #D000FF;
+    --devos-text: #F8F0FF;
+    --devos-muted: #D6B4FF;
+  }
+
+  .light {
+    --devos-bg: #F1F5F9;
+    --devos-card: #FFFFFF;
+    --devos-surface: #E2E8F0;
+    --devos-border: #CBD5E1;
+    --devos-hover: #CBD5E1;
+    --devos-accent: #4F46E5;
+    --devos-cyan: #0284C7;
+    --devos-emerald: #059669;
+    --devos-amber: #D97706;
+    --devos-rose: #E11D48;
+    --devos-purple: #7C3AED;
+    --devos-text: #020617;
+    --devos-muted: #334155;
+  }
+
+  /* Custom Scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--devos-border);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--devos-accent);
+  }
+}
+
+.glass-panel {
+  background: var(--devos-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--devos-border);
+}
+
+.glass-input {
+  background: var(--devos-card);
+  border: 1px solid var(--devos-border);
+  color: var(--devos-text);
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+  border-color: var(--devos-accent);
+  outline: none;
+  box-shadow: 0 0 12px var(--devos-accent);
+}
+
+/* Animations */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s infinite ease-in-out;
+}
